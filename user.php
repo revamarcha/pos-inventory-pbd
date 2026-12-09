@@ -1,88 +1,87 @@
 <?php
+//include 'cek_akses.php';
 include 'koneksi.php';
+include 'koneksi.php';
+if (!isset($conn)) { if (isset($koneksi)) $conn = $koneksi; elseif (isset($con)) $conn = $con; elseif (isset($db)) $conn = $db; }
 
-// Ambil data user dari View
-$query_user = mysqli_query($koneksi, "SELECT * FROM view_master_user");
-if (!$query_user) {
-    $query_user = mysqli_query($koneksi, "SELECT u.iduser, u.username, r.nama_role AS role FROM user u JOIN role r ON u.idrole = r.idrole");
+if (isset($_POST['tambah'])) {
+    $user = mysqli_real_escape_string($conn, $_POST['username']);
+    $pass = mysqli_real_escape_string($conn, $_POST['password']);
+    $role = (int) $_POST['idrole'];
+    mysqli_query($conn, "INSERT INTO user (username, password, idrole) VALUES ('$user', '$pass', '$role')");
+    header("Location: user.php"); exit;
 }
+if (isset($_GET['hapus'])) {
+    $id = (int) $_GET['hapus'];
+    mysqli_query($conn, "DELETE FROM user WHERE iduser = $id");
+    header("Location: user.php"); exit;
+}
+$data  = mysqli_query($conn, "SELECT * FROM view_master_user");
+$roles = mysqli_query($conn, "SELECT * FROM role");
 ?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Data Master User</title>
-    <style>
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
-        body { display: flex; min-height: 100vh; background-color: #fcf4f7; }
-
-        .sidebar { width: 250px; background-color: #d81b60; color: #fff; padding: 20px 0; box-shadow: 2px 0 10px rgba(0,0,0,0.1); }
-        .sidebar h2 { text-align: center; font-size: 20px; margin-bottom: 25px; color: #fff; font-weight: bold; }
-        .sidebar ul { list-style: none; }
-        .sidebar ul li a { display: block; padding: 12px 20px; color: #f8bbd0; text-decoration: none; font-size: 14px; border-bottom: 1px solid #e91e63; transition: 0.3s; }
-        .sidebar ul li a:hover { background-color: #c2185b; color: #fff; padding-left: 25px; }
-        .sidebar .menu-header { padding: 12px 20px 5px; font-size: 11px; text-transform: uppercase; color: #f48fb1; font-weight: bold; }
-
-        .content { flex: 1; padding: 30px; }
-        h1 { font-size: 26px; color: #880e4f; margin-bottom: 20px; }
-
-        table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
-        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #ffb6c1; }
-        th { background-color: #d81b60; color: white; }
-        tr:hover { background-color: #ffe4e1; }
-    </style>
+    <title>Data User - POS Inventory</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
     <div class="sidebar">
-        <h2>PBD PROJECT</h2>
+        <h3>POS-INVENTORY</h3>
+        <ul><li><a href="dashboard.php">Dashboard</a></li></ul>
+        <p>Data Master</p>
         <ul>
-            <li><a href="dashboard.php"> Dashboard</a></li>
-            
-            <div class="menu-header">Data Master</div>
-            <li><a href="role.php"> Data Role</a></li>
-            <li><a href="user.php" style="background-color: #c2185b; color: #fff;"> Data User</a></li>
-            <li><a href="satuan.php"> Data Satuan</a></li>
-            <li><a href="vendor.php"> Data Vendor</a></li>
-            <li><a href="barang.php"> Data Barang</a></li>
-            <li><a href="margin.php"> Data Margin</a></li>
-
-            <div class="menu-header">Transaksi & Logic</div>
-            <li><a href="penjualan.php"> Input Penjualan (SP)</a></li>
-            <li><a href="function_omset.php"> Laporan Omset (Function)</a></li>
-            <li><a href="trigger_stok.php"> Log Kartu Stok (Trigger)</a></li>
-            
-            <div class="menu-header">Laporan</div>
-            <li><a href="views.php"> 15 View Laporan</a></li>
+            <li><a href="role.php">Data Role</a></li>
+            <li><a href="user.php" class="active">Data User</a></li>
+            <li><a href="satuan.php">Data Satuan</a></li>
+            <li><a href="vendor.php">Data Vendor</a></li>
+            <li><a href="barang.php">Data Barang</a></li>
+            <li><a href="margin.php">Data Margin</a></li>
+        </ul>
+        <p>Transaksi</p>
+        <ul>
+            <li><a href="pengadaan.php">Pengadaan</a></li>
+            <li><a href="penerimaan.php">Penerimaan</a></li>
+            <li><a href="penjualan.php">Penjualan</a></li>
+        </ul>
+        <p>Laporan</p>
+        <ul>
+            <li><a href="kartu_stok.php">Kartu Stok</a></li>
         </ul>
     </div>
-
     <div class="content">
-        <h1>Data Master User</h1>
-        <table>
-            <thead>
-                <tr>
-                    <th style="width: 20%;">No</th>
-                    <th style="width: 50%;">Username</th>
-                    <th style="width: 30%;">Role</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php 
-                $no = 1;
-                while ($row = mysqli_fetch_assoc($query_user)): 
-                    $role_nama = $row['nama_role'] ?? $row['role'] ?? '-';
-                ?>
-                <tr>
-                    <td><?= $no++; ?></td>
-                    <td><?= htmlspecialchars($row['username']); ?></td>
-                    <td><?= htmlspecialchars($role_nama); ?></td>
-                </tr>
-                <?php endwhile; ?>
-            </tbody>
-        </table>
+        <div class="header-box"><h2>Data Master User</h2><p></p></div>
+        <div class="card-box">
+            <form method="POST" class="form-grid">
+                <div class="form-group"><label>Username</label><input type="text" name="username" required></div>
+                <div class="form-group"><label>Password</label><input type="password" name="password" required></div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select name="idrole">
+                        <?php while($rl = mysqli_fetch_assoc($roles)): ?>
+                            <option value="<?= $rl['idrole']; ?>"><?= $rl['nama_role']; ?></option>
+                        <?php endwhile; ?>
+                    </select>
+                </div>
+                <div><button type="submit" name="tambah">+ Tambah User</button></div>
+            </form>
+        </div>
+        <div class="card-box">
+            <table>
+                <thead><tr><th>ID User</th><th>Username</th><th>Role</th><th>Aksi</th></tr></thead>
+                <tbody>
+                    <?php while($r = mysqli_fetch_assoc($data)): ?>
+                    <tr>
+                        <td><?= $r['iduser']; ?></td>
+                        <td><?= $r['username']; ?></td>
+                        <td><?= $r['nama_role']; ?></td>
+                        <td><a href="user.php?hapus=<?= $r['iduser']; ?>" class="btn-hapus" onclick="return confirm('Hapus?')">Hapus</a></td>
+                    </tr>
+                    <?php endwhile; ?>
+                </tbody>
+            </table>
+        </div>
     </div>
-
 </body>
 </html>

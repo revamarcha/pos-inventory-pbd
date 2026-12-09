@@ -1,87 +1,128 @@
 <?php
+//include 'cek_akses.php';
 include 'koneksi.php';
+include 'koneksi.php';
+if (!isset($conn)) {
+    if (isset($koneksi)) { $conn = $koneksi; }
+    elseif (isset($con)) { $conn = $con; }
+    elseif (isset($db)) { $conn = $db; }
+}
 
-$query_vendor = mysqli_query($koneksi, "SELECT * FROM view_master_vendor");
-if (!$query_vendor) {
-    $query_vendor = mysqli_query($koneksi, "SELECT * FROM vendor");
+if (isset($_POST['tambah'])) {
+    $nama = mysqli_real_escape_string($conn, $_POST['nama_vendor']);
+    $bh   = mysqli_real_escape_string($conn, $_POST['badan_hukum']);
+    mysqli_query($conn, "INSERT INTO vendor (nama_vendor, badan_hukum, status) VALUES ('$nama', '$bh', 'A')");
+    header("Location: vendor.php"); exit;
+}
+
+if (isset($_GET['aktifkan'])) {
+    $id = (int) $_GET['aktifkan'];
+    mysqli_query($conn, "UPDATE vendor SET status = 'A' WHERE idvendor = $id");
+    header("Location: vendor.php"); exit;
+}
+
+if (isset($_GET['nonaktifkan'])) {
+    $id = (int) $_GET['nonaktifkan'];
+    mysqli_query($conn, "UPDATE vendor SET status = 'N' WHERE idvendor = $id");
+    header("Location: vendor.php"); exit;
+}
+
+if (isset($_GET['hapus'])) {
+    $id = (int) $_GET['hapus'];
+    mysqli_query($conn, "DELETE FROM vendor WHERE idvendor = $id");
+    header("Location: vendor.php"); exit;
+}
+
+$data = mysqli_query($conn, "SELECT * FROM view_master_vendor");
+if (!$data || mysqli_num_rows($data) == 0) {
+    $data = mysqli_query($conn, "SELECT * FROM vendor");
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Data Master Vendor</title>
-    <style>
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
-        body { display: flex; min-height: 100vh; background-color: #fcf4f7; }
-
-        .sidebar { width: 250px; background-color: #d81b60; color: #fff; padding: 20px 0; box-shadow: 2px 0 10px rgba(0,0,0,0.1); }
-        .sidebar h2 { text-align: center; font-size: 20px; margin-bottom: 25px; color: #fff; font-weight: bold; }
-        .sidebar ul { list-style: none; }
-        .sidebar ul li a { display: block; padding: 12px 20px; color: #f8bbd0; text-decoration: none; font-size: 14px; border-bottom: 1px solid #e91e63; transition: 0.3s; }
-        .sidebar ul li a:hover { background-color: #c2185b; color: #fff; padding-left: 25px; }
-        .sidebar .menu-header { padding: 12px 20px 5px; font-size: 11px; text-transform: uppercase; color: #f48fb1; font-weight: bold; }
-
-        .content { flex: 1; padding: 30px; }
-        h1 { font-size: 26px; color: #880e4f; margin-bottom: 20px; }
-
-        table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
-        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #ffb6c1; }
-        th { background-color: #d81b60; color: white; }
-        tr:hover { background-color: #ffe4e1; }
-    </style>
+    <title>Data Vendor - POS Inventory</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
     <div class="sidebar">
-        <h2>PBD PROJECT</h2>
+        <h3>POS-INVENTORY</h3>
+        <ul><li><a href="dashboard.php">Dashboard</a></li></ul>
+        <p>Data Master</p>
         <ul>
-            <li><a href="dashboard.php"> Dashboard</a></li>
-            
-            <div class="menu-header">Data Master</div>
-            <li><a href="role.php"> Data Role</a></li>
-            <li><a href="user.php"> Data User</a></li>
-            <li><a href="satuan.php"> Data Satuan</a></li>
-            <li><a href="vendor.php" style="background-color: #c2185b; color: #fff;"> Data Vendor</a></li>
-            <li><a href="barang.php"> Data Barang</a></li>
-            <li><a href="margin.php"> Data Margin</a></li>
-
-            <div class="menu-header">Transaksi & Logic</div>
-            <li><a href="penjualan.php"> Input Penjualan (SP)</a></li>
-            <li><a href="function_omset.php"> Laporan Omset (Function)</a></li>
-            <li><a href="trigger_stok.php"> Log Kartu Stok (Trigger)</a></li>
-            
-            <div class="menu-header">Laporan</div>
-            <li><a href="views.php"> 15 View Laporan</a></li>
+            <li><a href="role.php">Data Role</a></li>
+            <li><a href="user.php">Data User</a></li>
+            <li><a href="satuan.php">Data Satuan</a></li>
+            <li><a href="vendor.php" class="active">Data Vendor</a></li>
+            <li><a href="barang.php">Data Barang</a></li>
+            <li><a href="margin.php">Data Margin</a></li>
+        </ul>
+        <p>Transaksi</p>
+        <ul>
+            <li><a href="pengadaan.php">Pengadaan</a></li>
+            <li><a href="penerimaan.php">Penerimaan</a></li>
+            <li><a href="penjualan.php">Penjualan</a></li>
+        </ul>
+        <p>Laporan</p>
+        <ul>
+            <li><a href="kartu_stok.php">Kartu Stok</a></li>
         </ul>
     </div>
-
     <div class="content">
-        <h1>Data Master Vendor</h1>
-        <table>
-            <thead>
-                <tr>
-                    <th style="width: 15%;">No</th>
-                    <th style="width: 55%;">Nama Vendor</th>
-                    <th style="width: 30%;">Badan Hukum</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php 
-                $no = 1;
-                while ($row = mysqli_fetch_assoc($query_vendor)): 
-                    $bh = ($row['badan_hukum'] == 'Y' || $row['badan_hukum'] == 'Ya') ? 'Ya (PT/CV)' : 'Tidak (Perorangan)';
-                ?>
-                <tr>
-                    <td><?= $no++; ?></td>
-                    <td><?= htmlspecialchars($row['nama_vendor']); ?></td>
-                    <td><?= $bh; ?></td>
-                </tr>
-                <?php endwhile; ?>
-            </tbody>
-        </table>
+        <div class="header-box">
+            <h2>Data Master Vendor</h2>
+            <p></p>
+        </div>
+        <div class="card-box">
+            <form method="POST" class="form-grid">
+                <div class="form-group">
+                    <label>Nama Vendor</label>
+                    <input type="text" name="nama_vendor" required>
+                </div>
+                <div class="form-group">
+                    <label>Badan Hukum</label>
+                    <select name="badan_hukum">
+                        <option value="Y">Badan Hukum</option>
+                        <option value="N">Non Badan Hukum</option>
+                    </select>
+                </div>
+                <div>
+                    <button type="submit" name="tambah">+ Tambah Vendor</button>
+                </div>
+            </form>
+        </div>
+        <div class="card-box">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID Vendor</th>
+                        <th>Nama Vendor</th>
+                        <th>Badan Hukum</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php while($r = mysqli_fetch_assoc($data)): ?>
+                    <tr>
+                        <td><?= $r['idvendor']; ?></td>
+                        <td><?= $r['nama_vendor']; ?></td>
+                        <td><?= $r['badan_hukum'] == 'Y' ? 'Badan Hukum' : ($r['badan_hukum'] == 'N' ? 'Non Badan Hukum' : $r['badan_hukum']); ?></td>
+                        <td><strong><?= $r['status'] == 'A' ? 'Aktif' : 'Nonaktif'; ?></strong></td>
+                        <td>
+                            <?php if ($r['status'] == 'A'): ?>
+                                <a href="vendor.php?nonaktifkan=<?= $r['idvendor']; ?>" style="color:#e67e22; font-weight:bold; text-decoration:none; margin-right:10px;">Nonaktifkan</a>
+                            <?php else: ?>
+                                <a href="vendor.php?aktifkan=<?= $r['idvendor']; ?>" style="color:#2980b9; font-weight:bold; text-decoration:none; margin-right:10px;">Aktifkan</a>
+                            <?php endif; ?>
+                            <a href="vendor.php?hapus=<?= $r['idvendor']; ?>" class="btn-hapus" onclick="return confirm('Hapus vendor ini?')">Hapus</a>
+                        </td>
+                    </tr>
+                    <?php endwhile; ?>
+                </tbody>
+            </table>
+        </div>
     </div>
-
 </body>
 </html>

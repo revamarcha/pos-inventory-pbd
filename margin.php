@@ -1,91 +1,117 @@
 <?php
+//include 'cek_akses.php';
 include 'koneksi.php';
-
-// Ambil data margin dari View (hanya memfilter margin 20%)
-$query_margin = mysqli_query($koneksi, "SELECT * FROM view_master_margin WHERE persen = 20");
-if (!$query_margin) {
-    $query_margin = mysqli_query($koneksi, "SELECT m.idmargin_penjualan, m.persen, m.status, u.username AS dibuat_oleh, m.created_at FROM margin_penjualan m JOIN user u ON m.iduser = u.iduser WHERE m.persen = 20");
+include 'koneksi.php';
+if (!isset($conn)) {
+    if (isset($koneksi)) { $conn = $koneksi; }
+    elseif (isset($con)) { $conn = $con; }
+    elseif (isset($db)) { $conn = $db; }
 }
-?>
 
+if (isset($_POST['tambah'])) {
+    $persen = (float) $_POST['persen'];
+    $iduser = (int) $_POST['iduser'];
+    mysqli_query($conn, "UPDATE margin_penjualan SET status = 0");
+    mysqli_query($conn, "INSERT INTO margin_penjualan (created_at, persen, status, iduser, updated_at) VALUES (NOW(), '$persen', 1, '$iduser', NOW())");
+    header("Location: margin.php"); exit;
+}
+
+if (isset($_GET['aktifkan'])) {
+    $id = (int) $_GET['aktifkan'];
+    mysqli_query($conn, "UPDATE margin_penjualan SET status = 0");
+    mysqli_query($conn, "UPDATE margin_penjualan SET status = 1, updated_at = NOW() WHERE idmargin_penjualan = $id");
+    header("Location: margin.php"); exit;
+}
+
+if (isset($_GET['hapus'])) {
+    $id = (int) $_GET['hapus'];
+    mysqli_query($conn, "DELETE FROM margin_penjualan WHERE idmargin_penjualan = $id");
+    header("Location: margin.php"); exit;
+}
+
+$data  = mysqli_query($conn, "SELECT * FROM view_master_margin");
+$users = mysqli_query($conn, "SELECT * FROM user");
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Data Master Margin Penjualan</title>
-    <style>
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; }
-        body { display: flex; min-height: 100vh; background-color: #fcf4f7; }
-
-        .sidebar { width: 250px; background-color: #d81b60; color: #fff; padding: 20px 0; box-shadow: 2px 0 10px rgba(0,0,0,0.1); }
-        .sidebar h2 { text-align: center; font-size: 20px; margin-bottom: 25px; color: #fff; font-weight: bold; }
-        .sidebar ul { list-style: none; }
-        .sidebar ul li a { display: block; padding: 12px 20px; color: #f8bbd0; text-decoration: none; font-size: 14px; border-bottom: 1px solid #e91e63; transition: 0.3s; }
-        .sidebar ul li a:hover { background-color: #c2185b; color: #fff; padding-left: 25px; }
-        .sidebar .menu-header { padding: 12px 20px 5px; font-size: 11px; text-transform: uppercase; color: #f48fb1; font-weight: bold; }
-
-        .content { flex: 1; padding: 30px; }
-        h1 { font-size: 26px; color: #880e4f; margin-bottom: 20px; }
-
-        table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
-        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #ffb6c1; }
-        th { background-color: #d81b60; color: white; }
-        tr:hover { background-color: #ffe4e1; }
-        .badge { background-color: #28a745; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
-    </style>
+    <title>Data Margin - POS Inventory</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
     <div class="sidebar">
-        <h2>PBD PROJECT</h2>
+        <h3>POS-INVENTORY</h3>
+        <ul><li><a href="dashboard.php">Dashboard</a></li></ul>
+        <p>Data Master</p>
         <ul>
-            <li><a href="dashboard.php"> Dashboard</a></li>
-            
-            <div class="menu-header">Data Master</div>
-            <li><a href="role.php"> Data Role</a></li>
-            <li><a href="user.php"> Data User</a></li>
-            <li><a href="satuan.php"> Data Satuan</a></li>
-            <li><a href="vendor.php"> Data Vendor</a></li>
-            <li><a href="barang.php"> Data Barang</a></li>
-            <li><a href="margin.php" style="background-color: #c2185b; color: #fff;"> Data Margin</a></li>
-
-            <div class="menu-header">Transaksi & Logic</div>
-            <li><a href="penjualan.php"> Input Penjualan (SP)</a></li>
-            <li><a href="function_omset.php"> Laporan Omset (Function)</a></li>
-            <li><a href="trigger_stok.php"> Log Kartu Stok (Trigger)</a></li>
-            
-            <div class="menu-header">Laporan</div>
-            <li><a href="views.php"> 15 View Laporan</a></li>
+            <li><a href="role.php">Data Role</a></li>
+            <li><a href="user.php">Data User</a></li>
+            <li><a href="satuan.php">Data Satuan</a></li>
+            <li><a href="vendor.php">Data Vendor</a></li>
+            <li><a href="barang.php">Data Barang</a></li>
+            <li><a href="margin.php" class="active">Data Margin</a></li>
+        </ul>
+        <p>Transaksi</p>
+        <ul>
+            <li><a href="pengadaan.php">Pengadaan</a></li>
+            <li><a href="penerimaan.php">Penerimaan</a></li>
+            <li><a href="penjualan.php">Penjualan</a></li>
         </ul>
     </div>
-
     <div class="content">
-        <h1>Data Master Margin Penjualan (Margin 20%)</h1>
-        <table>
-            <thead>
-                <tr>
-                    <th style="width: 15%;">No</th>
-                    <th style="width: 35%;">Persen Margin</th>
-                    <th style="width: 30%;">Dibuat Oleh</th>
-                    <th style="width: 20%;">Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php 
-                $no = 1;
-                while ($row = mysqli_fetch_assoc($query_margin)): 
-                    $dibuat_oleh = $row['dibuat_oleh'] ?? '-';
-                ?>
-                <tr>
-                    <td><?= $no++; ?></td>
-                    <td><strong><?= htmlspecialchars($row['persen']); ?>%</strong></td>
-                    <td><?= htmlspecialchars($dibuat_oleh); ?></td>
-                    <td><span class="badge">Aktif</span></td>
-                </tr>
-                <?php endwhile; ?>
-            </tbody>
-        </table>
+        <div class="header-box">
+            <h2>Data Master Margin Penjualan</h2>
+            <p></p>
+        </div>
+        <div class="card-box">
+            <form method="POST" class="form-grid">
+                <div class="form-group">
+                    <label>Persentase Margin (%)</label>
+                    <input type="number" step="0.1" name="persen" required>
+                </div>
+                <div class="form-group">
+                    <label>User Pembuat</label>
+                    <select name="iduser">
+                        <?php while($u = mysqli_fetch_assoc($users)): ?>
+                            <option value="<?= $u['iduser']; ?>"><?= $u['username']; ?></option>
+                        <?php endwhile; ?>
+                    </select>
+                </div>
+                <div>
+                    <button type="submit" name="tambah">+ Tambah Margin</button>
+                </div>
+            </form>
+        </div>
+        <div class="card-box">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID Margin</th>
+                        <th>Persen</th>
+                        <th>Status</th>
+                        <th>Dibuat Oleh</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php while($r = mysqli_fetch_assoc($data)): ?>
+                    <tr>
+                        <td><?= $r['idmargin_penjualan']; ?></td>
+                        <td><?= $r['persen']; ?>%</td>
+                        <td><strong><?= $r['status'] == 1 ? 'Aktif' : 'Nonaktif'; ?></strong></td>
+                        <td><?= $r['username'] ?? '-'; ?></td>
+                        <td>
+                            <?php if ($r['status'] != 1): ?>
+                                <a href="margin.php?aktifkan=<?= $r['idmargin_penjualan']; ?>" style="color:#2980b9; font-weight:bold; text-decoration:none; margin-right:10px;">Aktifkan</a>
+                            <?php endif; ?>
+                            <a href="margin.php?hapus=<?= $r['idmargin_penjualan']; ?>" class="btn-hapus" onclick="return confirm('Hapus margin ini?')">Hapus</a>
+                        </td>
+                    </tr>
+                    <?php endwhile; ?>
+                </tbody>
+            </table>
+        </div>
     </div>
-
 </body>
 </html>

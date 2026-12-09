@@ -1,12 +1,10 @@
 <?php
-$host     = "localhost";
-$user     = "root";
-$password = ""; 
-$database = "db_uts_2"; 
-
-$koneksi = mysqli_connect($host, $user, $password, $database);
+$koneksi = mysqli_connect("localhost", "root", "", "db_uts_2");
 
 if (!$koneksi) {
-    die("Koneksi gagal: " . mysqli_connect_error());
+    die("Koneksi database gagal: " . mysqli_connect_error());
 }
+
+// Samakan nama variabel koneksi agar bisa dipanggil pakai $conn maupun $koneksi
+$conn = $koneksi;
 ?>
